@@ -33,7 +33,14 @@ import {
   InputGroupInput,
 } from "@kumix/ui/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@kumix/ui/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kumix/ui/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@kumix/ui/ui/select";
 import { Slider } from "@kumix/ui/ui/slider";
 import { Switch } from "@kumix/ui/ui/switch";
 import { Textarea } from "@kumix/ui/ui/textarea";
@@ -266,7 +273,7 @@ export function AdditionalField({
           checked={value === true}
           onBlur={onBlur}
           onCheckedChange={(checked) => {
-            onChange(checked === true);
+            onChange(checked);
           }}
           required={field.required}
           disabled={isPending || field.readOnly}
@@ -287,6 +294,7 @@ export function AdditionalField({
         <FieldLabel htmlFor={name}>{field.label}</FieldLabel>
 
         <Select
+          items={field.options ?? []}
           name={name}
           value={valueToString(value) || undefined}
           onValueChange={(nextValue) => {
@@ -300,11 +308,13 @@ export function AdditionalField({
           </SelectTrigger>
 
           <SelectContent>
-            {field.options?.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              {field.options?.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
 
@@ -534,6 +544,15 @@ function SliderField({
  * (optionally) `<input type="time">` for the time. Submits the combined ISO
  * value via a hidden `<input>` so it shows up in `FormData`.
  */
+/** Offer past and future years, and always include the stored date's year. */
+function getCalendarMonthRange(date: Date | undefined) {
+  const currentYear = new Date().getFullYear();
+  return {
+    startMonth: new Date(Math.min(currentYear - 100, date?.getFullYear() ?? Infinity), 0),
+    endMonth: new Date(Math.max(currentYear + 10, date?.getFullYear() ?? -Infinity), 11),
+  };
+}
+
 function DateInput({
   name,
   field,
@@ -550,6 +569,7 @@ function DateInput({
   const fieldErrors = getFormFieldErrors(errors ?? []);
 
   const date = toDate(value);
+  const { startMonth, endMonth } = getCalendarMonthRange(date);
   const [time, setTime] = useState<string>(isDateTime && date ? formatTime(date) : "");
   const [open, setOpen] = useState(false);
 
@@ -586,6 +606,8 @@ function DateInput({
               selected={date}
               defaultMonth={date}
               captionLayout="dropdown"
+              startMonth={startMonth}
+              endMonth={endMonth}
               onSelect={(selectedDate) => {
                 if (!selectedDate) {
                   onChange(null);

@@ -99,7 +99,7 @@ export function LinkedAccount({ account, canUnlink = true, provider }: LinkedAcc
     <>
       <Item>
         <ItemMedia variant="icon" className={cn(!account && "opacity-50")}>
-          {providerIcon ? providerIcon : <Plug />}
+          {providerIcon || <Plug />}
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{providerName}</ItemTitle>

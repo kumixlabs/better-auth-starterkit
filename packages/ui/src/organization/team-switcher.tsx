@@ -62,7 +62,7 @@ export function TeamSwitcher({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       {trigger ? (
-        <DropdownMenuTrigger>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger render={trigger} />
       ) : (
         <DropdownMenuTrigger
           className={cn(buttonVariants({ variant: "outline" }), "justify-between gap-3", className)}

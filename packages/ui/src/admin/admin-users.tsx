@@ -91,7 +91,14 @@ import {
 } from "@kumix/ui/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@kumix/ui/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@kumix/ui/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kumix/ui/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@kumix/ui/ui/select";
 import { Separator } from "@kumix/ui/ui/separator";
 import { Skeleton } from "@kumix/ui/ui/skeleton";
 import { Switch } from "@kumix/ui/ui/switch";
@@ -198,6 +205,20 @@ export function AdminUsers({
     columnFilters.find((filter) => filter.id === "status")?.value ?? "all",
     "all",
   );
+  const searchFieldItems = [
+    { label: localization.email, value: "email" },
+    { label: localization.name, value: "name" },
+  ];
+  const searchOperatorItems = [
+    { label: localization.searchContains, value: "contains" },
+    { label: localization.startsWith, value: "starts_with" },
+    { label: localization.endsWith, value: "ends_with" },
+  ];
+  const statusItems = [
+    { label: localization.filterAllStatuses, value: "all" },
+    { label: localization.active, value: "active" },
+    { label: localization.banned, value: "banned" },
+  ];
   const primarySort = sorting[0];
   const sortBy = primarySort?.id === "name" ? "name" : "createdAt";
   const sortDirection = primarySort?.desc ? "desc" : "asc";
@@ -295,8 +316,10 @@ export function AdminUsers({
 
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[9rem_10rem_minmax(14rem,1fr)_10rem]">
           <Select
+            items={searchFieldItems}
             value={searchField}
             onValueChange={(value) => {
+              if (!value) return;
               setSearchField(parseOption(SEARCH_FIELDS, value, "email"));
               table.setPageIndex(0);
             }}
@@ -305,13 +328,20 @@ export function AdminUsers({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="email">{localization.email}</SelectItem>
-              <SelectItem value="name">{localization.name}</SelectItem>
+              <SelectGroup>
+                {searchFieldItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           <Select
+            items={searchOperatorItems}
             value={searchOperator}
             onValueChange={(value) => {
+              if (!value) return;
               setSearchOperator(parseOption(SEARCH_OPERATORS, value, "contains"));
               table.setPageIndex(0);
             }}
@@ -320,9 +350,13 @@ export function AdminUsers({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="contains">{localization.searchContains}</SelectItem>
-              <SelectItem value="starts_with">{localization.startsWith}</SelectItem>
-              <SelectItem value="ends_with">{localization.endsWith}</SelectItem>
+              <SelectGroup>
+                {searchOperatorItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           <InputGroup>
@@ -343,8 +377,10 @@ export function AdminUsers({
             />
           </InputGroup>
           <Select
+            items={statusItems}
             value={status}
             onValueChange={(value) => {
+              if (!value) return;
               table.getColumn("status")?.setFilterValue(value === "all" ? undefined : value);
             }}
           >
@@ -352,9 +388,13 @@ export function AdminUsers({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{localization.filterAllStatuses}</SelectItem>
-              <SelectItem value="active">{localization.active}</SelectItem>
-              <SelectItem value="banned">{localization.banned}</SelectItem>
+              <SelectGroup>
+                {statusItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>
@@ -961,8 +1001,7 @@ function UserInspector({
     revokeAdminUserSessionsOptions(auth.authClient, actor?.user.id, userId),
   );
   const configuredUserFields = useMemo(
-    () =>
-      fieldsWithModelValues(auth.additionalFields ?? [], (user ?? {}) as Record<string, unknown>),
+    () => fieldsWithModelValues(auth.additionalFields ?? [], user ?? {}),
     [auth.additionalFields, user],
   );
   const profileForm = useAuthForm({
@@ -1142,11 +1181,11 @@ function UserInspector({
                           aria-label={config.localization.moreActions}
                           size="icon-sm"
                           variant="ghost"
-                        />
+                        >
+                          <EllipsisIcon />
+                        </Button>
                       }
-                    >
-                      <EllipsisIcon />
-                    </DropdownMenuTrigger>
+                    />
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuGroup>
                         <DropdownMenuItem
@@ -1158,7 +1197,7 @@ function UserInspector({
                                 !canImpersonateAdmins.data?.success)) ||
                             isSelf
                           }
-                          onSelect={() => {
+                          onClick={() => {
                             setDangerousAction("impersonate");
                           }}
                         >

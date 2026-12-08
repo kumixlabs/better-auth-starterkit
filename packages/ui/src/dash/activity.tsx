@@ -65,7 +65,14 @@ import {
 } from "@kumix/ui/ui/empty";
 import { Field, FieldLabel } from "@kumix/ui/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@kumix/ui/ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kumix/ui/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@kumix/ui/ui/select";
 import { Separator } from "@kumix/ui/ui/separator";
 import { Skeleton } from "@kumix/ui/ui/skeleton";
 import { Spinner } from "@kumix/ui/ui/spinner";
@@ -234,6 +241,10 @@ function ActivityFeed({
     () => Object.entries(localization.eventLabels),
     [localization.eventLabels],
   );
+  const eventItems = [
+    { label: localization.allEvents, value: "all" },
+    ...eventOptions.map(([value, label]) => ({ label, value })),
+  ];
   const offset = pagination.pageIndex * pagination.pageSize;
   const params = {
     eventType: eventType === "all" ? undefined : eventType,
@@ -270,7 +281,6 @@ function ActivityFeed({
   const { data, error, isFetching, isPending } = query;
   const showPending = !ready || isPending;
   const pageEnd = offset + (data?.events.length ?? 0);
-
   useEffect(() => {
     if (!ready || !query.isSuccess) return;
     const pageIndex = getClampedTablePageIndex(
@@ -331,8 +341,10 @@ function ActivityFeed({
           <Field>
             <FieldLabel htmlFor="dash-event-type">{localization.eventType}</FieldLabel>
             <Select
+              items={eventItems}
               value={eventType}
               onValueChange={(value) => {
+                if (!value) return;
                 table.getColumn("eventType")?.setFilterValue(value === "all" ? undefined : value);
               }}
             >
@@ -340,12 +352,13 @@ function ActivityFeed({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{localization.allEvents}</SelectItem>
-                {eventOptions.map(([key, label]) => (
-                  <SelectItem key={key} value={key}>
-                    {label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {eventItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           </Field>

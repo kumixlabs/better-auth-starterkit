@@ -44,7 +44,14 @@ import {
 import { Field, FieldLabel } from "@kumix/ui/ui/field";
 import { Input } from "@kumix/ui/ui/input";
 import { Progress } from "@kumix/ui/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kumix/ui/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@kumix/ui/ui/select";
 import { Spinner } from "@kumix/ui/ui/spinner";
 import { cn } from "@kumix/utils";
 
@@ -198,6 +205,15 @@ export function BillingSettings({ adapter, scope, className }: BillingSettingsPr
   const subscription = state.data?.subscription;
   const intervals = availableIntervals(plans.data ?? []);
   const resolvedInterval = intervals.includes(interval) ? interval : (intervals[0] ?? "month");
+  const intervalItems = intervals.map((value) => ({
+    label:
+      value === "month"
+        ? localization.perMonth
+        : value === "year"
+          ? localization.perYear
+          : localization.oneTime,
+    value,
+  }));
   const isActionPending = cancelSubscription.isPending || restoreSubscription.isPending;
 
   const handleAction = () => {
@@ -339,27 +355,24 @@ export function BillingSettings({ adapter, scope, className }: BillingSettingsPr
           </h3>
           {intervals.length > 1 && (
             <Select
+              items={intervalItems}
               value={resolvedInterval}
               onValueChange={(value) => {
-                const nextInterval = intervals.find(
-                  (candidateInterval) => candidateInterval === value,
-                );
-                if (nextInterval) setInterval(nextInterval);
+                if (!value) return;
+                setInterval(value);
               }}
             >
               <SelectTrigger className="w-36" aria-label={localization.plans}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {intervals.map((entry) => (
-                  <SelectItem key={entry} value={entry}>
-                    {entry === "month"
-                      ? localization.perMonth
-                      : entry === "year"
-                        ? localization.perYear
-                        : localization.oneTime}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {intervalItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           )}

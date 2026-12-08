@@ -17,7 +17,14 @@ import {
 import { Button } from "@kumix/ui/ui/button";
 import { Card, CardContent } from "@kumix/ui/ui/card";
 import { ItemGroup, ItemSeparator } from "@kumix/ui/ui/item";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kumix/ui/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@kumix/ui/ui/select";
 import { cn } from "@kumix/utils";
 import { useServerTableState } from "../server-table-state";
 import { ApiKey } from "./api-key";
@@ -73,6 +80,12 @@ export function ApiKeys({
   const sortBy = primarySort?.id === "name" ? "name" : "createdAt";
   const sortDirection = primarySort?.desc ? "desc" : "asc";
   const sort = `${sortBy}:${sortDirection}`;
+  const sortItems = [
+    { label: apiKeyLocalization.newest, value: "createdAt:desc" },
+    { label: apiKeyLocalization.oldest, value: "createdAt:asc" },
+    { label: apiKeyLocalization.nameAscending, value: "name:asc" },
+    { label: apiKeyLocalization.nameDescending, value: "name:desc" },
+  ];
 
   const {
     data: listData,
@@ -102,7 +115,6 @@ export function ApiKeys({
       }));
     }
   }, [isListSuccess, isPendingProp, page.rows.length, pagination.pageIndex, setPagination]);
-
   const table = useApiKeyTable(
     {
       atoms: tableState.atoms,
@@ -137,9 +149,10 @@ export function ApiKeys({
         )}
       </div>
       <Select
+        items={sortItems}
         value={sort}
         onValueChange={(value) => {
-          const [id = "createdAt", direction = "desc"] = value?.split(":") ?? [];
+          const [id = "createdAt", direction = "desc"] = (value ?? "createdAt:desc").split(":");
           table.setSorting([{ id, desc: direction === "desc" }]);
         }}
       >
@@ -147,10 +160,13 @@ export function ApiKeys({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="createdAt:desc">{apiKeyLocalization.newest}</SelectItem>
-          <SelectItem value="createdAt:asc">{apiKeyLocalization.oldest}</SelectItem>
-          <SelectItem value="name:asc">{apiKeyLocalization.nameAscending}</SelectItem>
-          <SelectItem value="name:desc">{apiKeyLocalization.nameDescending}</SelectItem>
+          <SelectGroup>
+            {sortItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </Select>
 

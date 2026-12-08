@@ -105,6 +105,11 @@ export function InviteMemberDialog({ open, onOpenChange }: InviteMemberDialogPro
     () => mergeOrganizationRoleLabels(roles, dynamicRoles.data),
     [dynamicRoles.data, roles],
   );
+  const roleItems = Object.entries(assignableRoles).map(([value, label]) => ({
+    label,
+    value,
+  }));
+  const teamItems = teams.data?.map((team) => ({ label: team.name, value: team.id })) ?? [];
 
   const activeOrganizationId = activeOrganization?.id;
   const previousOrganizationId = useRef(activeOrganizationId);
@@ -284,10 +289,7 @@ export function InviteMemberDialog({ open, onOpenChange }: InviteMemberDialogPro
                             <ChevronDown className="opacity-50" />
                           </DropdownMenuTrigger>
 
-                          <DropdownMenuContent
-                            align="start"
-                            className="w-(--radix-dropdown-menu-trigger-width)"
-                          >
+                          <DropdownMenuContent align="start">
                             {Object.entries(assignableRoles).map(([key, label]) => {
                               const checked = selectedRoles.includes(key);
 
@@ -296,8 +298,7 @@ export function InviteMemberDialog({ open, onOpenChange }: InviteMemberDialogPro
                                   key={key}
                                   checked={checked}
                                   disabled={checked && selectedRoles.length === 1}
-                                  onSelect={(event) => {
-                                    event.preventDefault();
+                                  onCheckedChange={() => {
                                     toggleRole(key);
                                   }}
                                 >
@@ -310,8 +311,11 @@ export function InviteMemberDialog({ open, onOpenChange }: InviteMemberDialogPro
                       ) : (
                         <Select
                           disabled={isInviting}
+                          items={roleItems}
                           onValueChange={(role) => {
-                            field.handleChange([role ?? ""]);
+                            if (role) {
+                              field.handleChange([role]);
+                            }
                           }}
                           value={selectedRoles[0] ?? ""}
                         >
@@ -343,6 +347,7 @@ export function InviteMemberDialog({ open, onOpenChange }: InviteMemberDialogPro
                         {organizationLocalization.team}
                       </FieldLabel>
                       <Select
+                        items={teamItems}
                         value={field.state.value}
                         onValueChange={(value) => {
                           field.handleChange(value ?? "");
@@ -353,11 +358,13 @@ export function InviteMemberDialog({ open, onOpenChange }: InviteMemberDialogPro
                           <SelectValue placeholder={organizationLocalization.selectTeam} />
                         </SelectTrigger>
                         <SelectContent>
-                          {teams.data?.map((team) => (
-                            <SelectItem key={team.id} value={team.id}>
-                              {team.name}
-                            </SelectItem>
-                          ))}
+                          <SelectGroup>
+                            {teamItems.map((item) => (
+                              <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
                         </SelectContent>
                       </Select>
                     </Field>

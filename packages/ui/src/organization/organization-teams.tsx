@@ -51,7 +51,14 @@ import {
 } from "@kumix/ui/ui/dialog";
 import { Field, FieldLabel } from "@kumix/ui/ui/field";
 import { Input } from "@kumix/ui/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kumix/ui/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@kumix/ui/ui/select";
 import { Spinner } from "@kumix/ui/ui/spinner";
 import {
   getAuthAdditionalFieldValidators,
@@ -248,6 +255,12 @@ function TeamDialog({
   });
   const removeMember = useRemoveTeamMember(authClient);
   const memberIds = new Set(teamMembers.data?.map((member) => member.userId));
+  const availableMembers = organizationMembers
+    .filter((member) => !memberIds.has(member.userId))
+    .map((member) => ({
+      label: member.user.name || member.user.email,
+      value: member.userId,
+    }));
   const memberLimitReached =
     maximumMembersPerTeam !== undefined && (teamMembers.data?.length ?? 0) >= maximumMembersPerTeam;
   const isActiveTeam = activeTeamId === team?.id;
@@ -377,6 +390,7 @@ function TeamDialog({
                       <FieldLabel>{localization.addTeamMember}</FieldLabel>
                       <Select
                         disabled={canAddMember.isPending || memberLimitReached}
+                        items={availableMembers}
                         onValueChange={(value) => {
                           setUserId(value ?? "");
                         }}
@@ -386,13 +400,13 @@ function TeamDialog({
                           <SelectValue placeholder={localization.selectMember} />
                         </SelectTrigger>
                         <SelectContent>
-                          {organizationMembers
-                            .filter((member) => !memberIds.has(member.userId))
-                            .map((member) => (
-                              <SelectItem key={member.userId} value={member.userId}>
-                                {member.user.name || member.user.email}
+                          <SelectGroup>
+                            {availableMembers.map((member) => (
+                              <SelectItem key={member.value} value={member.value}>
+                                {member.label}
                               </SelectItem>
                             ))}
+                          </SelectGroup>
                         </SelectContent>
                       </Select>
                     </Field>
@@ -473,13 +487,9 @@ function TeamDialog({
               {team && (canDelete.isPending || canDelete.data?.success) && (
                 <AlertDialog>
                   <AlertDialogTrigger
-                    render={
-                      <Button
-                        disabled={canDelete.isPending || removeTeam.isPending || !canRemoveTeam}
-                        type="button"
-                        variant="destructive"
-                      />
-                    }
+                    className={buttonVariants({ variant: "destructive" })}
+                    disabled={canDelete.isPending || removeTeam.isPending || !canRemoveTeam}
+                    type="button"
                   >
                     <Trash2 data-icon="inline-start" />
                     {localization.deleteTeam}

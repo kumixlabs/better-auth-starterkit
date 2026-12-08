@@ -5,7 +5,7 @@ import { adminPlugin } from "@better-auth-ui/core/plugins/admin";
 import { useAuth, useAuthenticate, useAuthPlugin } from "@better-auth-ui/react";
 import { ShieldAlertIcon, UsersIcon } from "lucide-react";
 
-import { Button } from "@kumix/ui/ui/button";
+import { buttonVariants } from "@kumix/ui/ui/button";
 import { cn } from "@kumix/utils";
 import { AdminUsers } from "./admin-users";
 
@@ -37,28 +37,30 @@ export function Admin({ className, hideNav, path, view }: AdminProps) {
     <div className={cn("flex w-full flex-col gap-6", className)}>
       {!hideNav && (
         <nav aria-label={localization.admin} className="flex gap-1 border-b">
-          <Button
+          <a
             aria-current={currentView === "users" ? "page" : undefined}
-            className="rounded-b-none"
-            variant={currentView === "users" ? "secondary" : "ghost"}
-            render={<a href={`${basePaths.admin}/${viewPaths.admin.users}`} />}
-            nativeButton={false}
+            className={buttonVariants({
+              variant: currentView === "users" ? "secondary" : "ghost",
+              className: "rounded-b-none",
+            })}
+            href={`${basePaths.admin}/${viewPaths.admin.users}`}
           >
             <UsersIcon />
             {localization.users}
-          </Button>
+          </a>
 
           {contributedTabs.map((tab) => (
-            <Button
+            <a
               key={`${tab.id}-${tab.path}`}
               aria-current={currentView === tab.id ? "page" : undefined}
-              className="rounded-b-none"
-              variant={currentView === tab.id ? "secondary" : "ghost"}
-              render={<a href={`${basePaths.admin}/${tab.path}`} />}
-              nativeButton={false}
+              className={buttonVariants({
+                variant: currentView === tab.id ? "secondary" : "ghost",
+                className: "rounded-b-none",
+              })}
+              href={`${basePaths.admin}/${tab.path}`}
             >
               {tab.label}
-            </Button>
+            </a>
           ))}
         </nav>
       )}
